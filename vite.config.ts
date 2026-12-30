@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { localApiPlugin } from './vite-plugin-local-api';
 
 export default defineConfig({
+  base: './',
   plugins: [react(), localApiPlugin()],
   server: {
     port: 5173,

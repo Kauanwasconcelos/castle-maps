@@ -1,4 +1,14 @@
 import { validarMapaCompleto, type MapaCompacto } from './schema-mapa';
+import {
+  deletarArquivoWeb,
+  detectarModoLocal,
+  ehModoWebSync,
+  lerTextoWeb,
+  listarArquivosWeb,
+  salvarTextoWeb,
+} from './storage-web';
+
+export { detectarModoLocal, ehModoWebSync };
 
 export interface ItemArquivoLocal {
   nome: string;
@@ -31,6 +41,9 @@ export function slugSeguro(texto: string): string {
 }
 
 export async function listarArquivos(dir: string): Promise<ItemArquivoLocal[]> {
+  if (!(await detectarModoLocal())) {
+    return listarArquivosWeb(dir);
+  }
   const res = await fetch(`/api/arquivos?dir=${encodeURIComponent(dir)}`);
   if (!res.ok) {
     const erro = await res.json().catch(() => ({ erro: 'Falha ao listar arquivos.' }));
@@ -40,7 +53,44 @@ export async function listarArquivos(dir: string): Promise<ItemArquivoLocal[]> {
   return dados.itens;
 }
 
+export async function lerTextoArquivo(caminho: string): Promise<string> {
+  if (!(await detectarModoLocal())) {
+    return lerTextoWeb(caminho);
+  }
+  const res = await fetch(`/api/arquivo?caminho=${encodeURIComponent(caminho)}`);
+  if (!res.ok) {
+    const erro = await res.json().catch(() => ({ erro: 'Falha ao ler arquivo.' }));
+    throw new Error(erro.erro ?? 'Falha ao ler arquivo.');
+  }
+  return res.text();
+}
+
+export async function salvarTextoArquivo(
+  caminho: string,
+  texto: string,
+  encoding?: 'base64',
+): Promise<void> {
+  if (!(await detectarModoLocal())) {
+    await salvarTextoWeb(caminho, texto);
+    return;
+  }
+  const q = encoding ? `&encoding=${encoding}` : '';
+  const res = await fetch(`/api/arquivo?caminho=${encodeURIComponent(caminho)}${q}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    body: texto,
+  });
+  if (!res.ok) {
+    const erro = await res.json().catch(() => ({ erro: 'Falha ao salvar arquivo.' }));
+    throw new Error(erro.erro ?? 'Falha ao salvar arquivo.');
+  }
+}
+
 export async function lerArquivoJson<T>(caminho: string): Promise<T> {
+  if (!(await detectarModoLocal())) {
+    const texto = await lerTextoWeb(caminho);
+    return JSON.parse(texto) as T;
+  }
   const res = await fetch(`/api/arquivo?caminho=${encodeURIComponent(caminho)}`);
   if (!res.ok) {
     const erro = await res.json().catch(() => ({ erro: 'Falha ao ler arquivo.' }));
@@ -50,10 +100,15 @@ export async function lerArquivoJson<T>(caminho: string): Promise<T> {
 }
 
 export async function salvarArquivoJson(caminho: string, dados: unknown): Promise<void> {
+  const texto = JSON.stringify(dados, null, 2);
+  if (!(await detectarModoLocal())) {
+    await salvarTextoWeb(caminho, texto);
+    return;
+  }
   const res = await fetch(`/api/arquivo?caminho=${encodeURIComponent(caminho)}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify(dados, null, 2),
+    body: texto,
   });
   if (!res.ok) {
     const erro = await res.json().catch(() => ({ erro: 'Falha ao salvar arquivo.' }));
@@ -62,6 +117,10 @@ export async function salvarArquivoJson(caminho: string, dados: unknown): Promis
 }
 
 export async function deletarArquivo(caminho: string): Promise<void> {
+  if (!(await detectarModoLocal())) {
+    await deletarArquivoWeb(caminho);
+    return;
+  }
   const res = await fetch(`/api/arquivo?caminho=${encodeURIComponent(caminho)}`, {
     method: 'DELETE',
   });

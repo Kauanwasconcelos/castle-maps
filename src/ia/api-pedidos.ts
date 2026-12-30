@@ -1,4 +1,10 @@
-import { deletarArquivo, listarArquivos, slugSeguro } from '../dados/api-local';
+import {
+  deletarArquivo,
+  lerTextoArquivo,
+  listarArquivos,
+  salvarTextoArquivo,
+  slugSeguro,
+} from '../dados/api-local';
 import {
   formatarPedidoMarkdown,
   gerarNomeArquivoPedido,
@@ -9,19 +15,11 @@ import {
 } from './pedidos-utils';
 
 async function lerTextoLocal(caminho: string): Promise<string> {
-  const res = await fetch(`/api/arquivo?caminho=${encodeURIComponent(caminho)}`);
-  if (!res.ok) throw new Error('Falha ao ler pedido.');
-  return res.text();
+  return lerTextoArquivo(caminho);
 }
 
 async function salvarTextoLocal(caminho: string, texto: string, encoding?: 'base64'): Promise<void> {
-  const q = encoding ? `&encoding=${encoding}` : '';
-  const res = await fetch(`/api/arquivo?caminho=${encodeURIComponent(caminho)}${q}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    body: texto,
-  });
-  if (!res.ok) throw new Error('Falha ao salvar pedido.');
+  await salvarTextoArquivo(caminho, texto, encoding);
 }
 
 export async function listarTodosPedidos(): Promise<PedidoIaRegistro[]> {

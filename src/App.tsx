@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { detectarModoLocal } from './dados/api-local';
 import { useAppStore } from './dados/store';
 import { Cena25D } from './cena/Cena25D';
 import { TelaInicial } from './ui/TelaInicial';
@@ -27,16 +28,24 @@ export function App() {
   useEffect(() => {
     if (ehJanelaTv) return;
     void carregarMapas();
-    const ev = new EventSource('/api/eventos');
-    ev.onmessage = (e) => {
-      try {
-        const d = JSON.parse(e.data) as { canal?: string };
-        if (d.canal === 'mapas') void carregarMapas();
-      } catch {
-        // Ignora
-      }
+    let ev: EventSource | null = null;
+    let ativo = true;
+    void detectarModoLocal().then((local) => {
+      if (!ativo || !local) return;
+      ev = new EventSource('/api/eventos');
+      ev.onmessage = (e) => {
+        try {
+          const d = JSON.parse(e.data) as { canal?: string };
+          if (d.canal === 'mapas') void carregarMapas();
+        } catch {
+          // Ignora
+        }
+      };
+    });
+    return () => {
+      ativo = false;
+      ev?.close();
     };
-    return () => ev.close();
   }, [carregarMapas, ehJanelaTv]);
 
   if (ehJanelaTv) {

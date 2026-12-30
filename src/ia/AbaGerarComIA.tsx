@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAppStore } from '../dados/store';
-import { slugSeguro } from '../dados/api-local';
+import { detectarModoLocal, slugSeguro } from '../dados/api-local';
 import {
   excluirPedido,
   listarTodosPedidos,
@@ -42,16 +42,24 @@ export function AbaGerarComIA() {
 
   useEffect(() => {
     void recarregar();
-    const ev = new EventSource('/api/eventos');
-    ev.onmessage = (e) => {
-      try {
-        const d = JSON.parse(e.data) as { canal?: string };
-        if (d.canal === 'pedidos') void recarregar();
-      } catch {
-        // Ignora ping
-      }
+    let ev: EventSource | null = null;
+    let ativo = true;
+    void detectarModoLocal().then((local) => {
+      if (!ativo || !local) return;
+      ev = new EventSource('/api/eventos');
+      ev.onmessage = (e) => {
+        try {
+          const d = JSON.parse(e.data) as { canal?: string };
+          if (d.canal === 'pedidos') void recarregar();
+        } catch {
+          // Ignora ping
+        }
+      };
+    });
+    return () => {
+      ativo = false;
+      ev?.close();
     };
-    return () => ev.close();
   }, [recarregar]);
 
   const limparForm = () => {

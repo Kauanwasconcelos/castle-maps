@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { ehModoWebSync } from '../dados/api-local';
 import { useAppStore } from '../dados/store';
 import { MAPA_PECAS, MAPA_TERRENOS, TERRENOS, TODAS_PECAS } from '../dados/catalogo';
 import { AbaGerarComIA } from '../ia/AbaGerarComIA';
+import { importarArquivosMapas } from '../sessao/exportar-zip';
 import type { MapaCompacto } from '../dados/schema-mapa';
 
 function MiniaturaMapa({ mapa }: { mapa: MapaCompacto }) {
@@ -68,6 +70,21 @@ export function TelaInicial() {
   const [grupoFiltro, setGrupoFiltro] = useState('todos');
   const [modalNovo, setModalNovo] = useState(false);
   const [mensagem, setMensagem] = useState<string | null>(null);
+  const inputImportRef = useRef<HTMLInputElement | null>(null);
+
+  const handleImportar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    try {
+      const qtd = await importarArquivosMapas(files);
+      await carregarMapas();
+      setMensagem(qtd > 0 ? `${qtd} mapa(s) importado(s) no navegador.` : 'Nenhum mapa válido encontrado.');
+    } catch (err) {
+      setMensagem(err instanceof Error ? err.message : 'Erro ao importar mapas.');
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const [novoNome, setNovoNome] = useState('');
   const [novoGrupo, setNovoGrupo] = useState('Ato 1');
@@ -124,7 +141,8 @@ export function TelaInicial() {
         <div className="marca">
           <h1>CASTLE MAPS</h1>
           <span>
-            Tabuleiro 2.5D Local • SWADE • {TERRENOS.length} terrenos, {TODAS_PECAS.length} peças
+            Tabuleiro 2.5D {ehModoWebSync() ? 'Web' : 'Local'} • SWADE • {TERRENOS.length} terrenos,{' '}
+            {TODAS_PECAS.length} peças
           </span>
         </div>
         <div className="hud-grupo">
@@ -139,6 +157,17 @@ export function TelaInicial() {
             onClick={() => setAbaTela('ia')}
           >
             Gerar com IA
+          </button>
+          <input
+            ref={inputImportRef}
+            type="file"
+            accept=".json,.zip"
+            multiple
+            style={{ display: 'none' }}
+            onChange={(e) => void handleImportar(e)}
+          />
+          <button className="btn-hud" onClick={() => inputImportRef.current?.click()}>
+            Importar (.json/.zip)
           </button>
           <button className="btn" onClick={() => setModalNovo(true)}>
             + Novo Mapa

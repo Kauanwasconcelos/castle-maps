@@ -49,3 +49,26 @@ export async function importarZipMapas(arquivoZip: File): Promise<number> {
   }
   return importados;
 }
+
+export async function importarArquivosMapas(arquivos: FileList | File[]): Promise<number> {
+  let importados = 0;
+  for (const arq of Array.from(arquivos)) {
+    const nome = arq.name.toLowerCase();
+    if (nome.endsWith('.zip')) {
+      importados += await importarZipMapas(arq);
+    } else if (nome.endsWith('.json')) {
+      try {
+        const texto = await arq.text();
+        const json: unknown = JSON.parse(texto);
+        const val = validarMapaCompleto(json);
+        if (val.valido && val.mapa) {
+          await criarMapaLocal(val.mapa);
+          importados++;
+        }
+      } catch {
+        // Ignora JSON inválido
+      }
+    }
+  }
+  return importados;
+}
