@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.vite/
+*.local
+
+# Mapas pessoais (mantem apenas os exemplos do projeto)
+public/maps/*.json
+!public/maps/templo-teste.json
+!public/maps/galeria.json
+public/maps/originais/*.json
+!public/maps/originais/templo-teste.json
+!public/maps/originais/galeria.json
+public/maps/lixeira/
+
+# Dados pessoais da campanha, personagens, backups, pedidos e assets locais
+data/backups/*
+!data/backups/.gitkeep
+data/campanha/*
+!data/campanha/.gitkeep
+data/personagens/*
+!data/personagens/.gitkeep
+pedidos/pendentes/*
+!pedidos/pendentes/.gitkeep
+pedidos/feitos/*
+!pedidos/feitos/.gitkeep
+pedidos/erro/*
+!pedidos/erro/.gitkeep
+public/assets/*
+!public/assets/.gitkeep

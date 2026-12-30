@@ -1,0 +1,54 @@
+{
+  "versao": 1,
+  "id": "templo-lua-sangrenta",
+  "nome": "Santuário da Lua Sangrenta",
+  "grupo": "Ato 1 — Sombras de Kurokawa",
+  "largura": 36,
+  "altura": 28,
+  "ambiente": {
+    "luz": "lua",
+    "cor": "#b8cde0",
+    "nevoa": 0.2,
+    "clima": "petalas"
+  },
+  "base": "pedra",
+  "areas": [
+    { "tipo": "grama", "x": 0, "y": 0, "l": 36, "a": 28, "nivel": 0 },
+    { "tipo": "agua", "x": 0, "y": 18, "l": 36, "a": 4, "nivel": -1 },
+    { "tipo": "areia-rastelada", "x": 6, "y": 4, "l": 24, "a": 12, "nivel": 1 },
+    { "tipo": "pedra", "x": 15, "y": 14, "l": 6, "a": 14, "nivel": 0 },
+    { "tipo": "tatami", "x": 12, "y": 5, "l": 12, "a": 7, "nivel": 2 },
+    { "tipo": "sangue", "x": 16, "y": 7, "l": 4, "a": 3, "nivel": 2 }
+  ],
+  "linhas": [
+    { "prefab": "muralha", "de": [5, 3], "ate": [30, 3] },
+    { "prefab": "muralha", "de": [5, 3], "ate": [5, 16] },
+    { "prefab": "muralha", "de": [30, 3], "ate": [30, 16] },
+    { "prefab": "parede", "de": [11, 5], "ate": [11, 11] },
+    { "prefab": "parede", "de": [24, 5], "ate": [24, 11] }
+  ],
+  "objetos": [
+    { "id": "ponte-principal", "prefab": "ponte", "x": 17, "y": 19, "rot": 0, "escala": 1, "estado": "intacto", "pv": 40, "notas": "Ponte de madeira sobre o fosso" },
+    { "id": "torii-entrada", "prefab": "torii", "x": 17, "y": 15, "rot": 0, "escala": 1, "estado": "intacto", "pv": 45, "notas": "Portal vermelho ancestral" },
+    { "id": "altar-central", "prefab": "altar", "x": 17, "y": 8, "rot": 0, "escala": 1, "estado": "intacto", "pv": 50, "notas": "Altar manchado de sangue" },
+    { "id": "estatua-oni", "prefab": "estatua", "x": 17, "y": 6, "rot": 0, "escala": 1.2, "estado": "danificado", "pv": 30, "notas": "Estátua rachada de um Oni guardião" },
+    { "id": "lanterna-esq", "prefab": "lanterna", "x": 14, "y": 15, "rot": 0, "escala": 1, "estado": "intacto", "pv": 10, "notas": "Chama tremeluzente" },
+    { "id": "lanterna-dir", "prefab": "lanterna", "x": 20, "y": 15, "rot": 0, "escala": 1, "estado": "intacto", "pv": 10, "notas": "Chama tremeluzente" },
+    { "id": "fogueira-patio", "prefab": "fogueira", "x": 9, "y": 13, "rot": 0, "escala": 1, "estado": "intacto", "pv": 15, "notas": "Brasas de oferenda" }
+  ],
+  "espalhar": [
+    { "prefab": "cerejeira", "area": { "x": 1, "y": 23, "l": 12, "a": 4 }, "qtd": 5, "semente": 101 },
+    { "prefab": "bambu", "area": { "x": 23, "y": 23, "l": 11, "a": 4 }, "qtd": 8, "semente": 202 },
+    { "prefab": "rocha", "area": { "x": 1, "y": 1, "l": 3, "a": 15 }, "qtd": 6, "semente": 303 },
+    { "prefab": "cranio", "area": { "x": 15, "y": 6, "l": 6, "a": 4 }, "qtd": 4, "semente": 404 }
+  ],
+  "tokens": [],
+  "entrada": [17, 25],
+  "marcadores": [
+    { "x": 17, "y": 24, "titulo": "Trilha de Acesso", "nota": "Névoa densa e pétalas vermelhas no ar.", "secreto": false },
+    { "x": 17, "y": 8, "titulo": "Selo Profanado", "nota": "Armadilha espiritual: ativar o altar desperta 2 Espíritos Famintos.", "secreto": true }
+  ],
+  "neblina": [
+    { "x": 11, "y": 4, "l": 14, "a": 9, "revelada": false }
+  ]
+}
