@@ -20,7 +20,9 @@ const FERRAMENTAS: Array<{ id: FerramentaEditor; rotulo: string; dica: string }>
 type AbaPaleta = 'terreno' | 'construcao' | 'objeto' | 'natureza' | 'guerra' | 'proprias';
 
 export function BarraFerramentas() {
-  const [recolhida, setRecolhida] = useState(false);
+  const [recolhida, setRecolhida] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+  );
   const [aba, setAba] = useState<AbaPaleta>('objeto');
   const [busca, setBusca] = useState('');
 

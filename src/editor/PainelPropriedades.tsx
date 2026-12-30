@@ -8,7 +8,9 @@ import type { MapaCompacto } from '../dados/schema-mapa';
 type AbaDir = 'objeto' | 'personagens' | 'mapa' | 'marcadores';
 
 export function PainelPropriedades() {
-  const [recolhido, setRecolhido] = useState(false);
+  const [recolhido, setRecolhido] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+  );
   const [aba, setAba] = useState<AbaDir>('objeto');
 
   const {

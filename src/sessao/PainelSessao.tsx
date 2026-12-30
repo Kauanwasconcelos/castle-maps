@@ -10,7 +10,9 @@ interface PropsPainelSessao {
 }
 
 export function PainelSessao({ onTrocarMapaComGrupo }: PropsPainelSessao) {
-  const [recolhido, setRecolhido] = useState(false);
+  const [recolhido, setRecolhido] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+  );
   const [aba, setAba] = useState<AbaSessao>('visao');
 
   if (recolhido) {
